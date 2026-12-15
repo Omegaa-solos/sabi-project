@@ -1,0 +1,7 @@
+BEGIN;
+CREATE TABLE personal_pins (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    zone_id INTEGER NOT NULL REFERENCES zones(id),
+    point INTEGER NOT NULL CHECK(point BETWEEN 0 AND 274)
+);
+COMMIT;

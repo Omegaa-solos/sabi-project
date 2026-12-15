@@ -1,0 +1,83 @@
+/* Guest pages and the private demo switch */
+.try{display:grid;justify-items:center;margin-top:22px;gap:2px}
+.try small,.entry .switch{opacity:.85;font-size:14px}
+.explore,.market nav .swap button{
+  display:inline-flex;align-items:center;gap:10px;border:1px solid #68978070;
+  border-radius:28px;background:var(--shine),var(--tint);color:var(--ink);
+  box-shadow:var(--shadow);padding:10px 20px;font-weight:650
+}
+.explore span{font-size:1.1em}
+.swap{margin-left:auto}
+.market nav .swap button{font-size:14px;padding:9px 14px;white-space:nowrap}
+.guest:has(.entry) nav{padding-bottom:0}
+.guest:has(.roles)>h1{margin-top:16px}
+.entry label{line-height:1.4}
+.entry input:not([type=radio],[type=checkbox]),.entry select{
+  width:100%;border-radius:14px;background:var(--card);color:var(--ink);
+  border:1px solid #829b8490;font:inherit;font-size:16px;font-weight:450;padding:13px;margin-top:6px
+}
+.entry :is(input,select):focus-visible,.roles label:has(:focus-visible){
+  outline:2px solid #509b80;outline-offset:2px;box-shadow:0 0 0 6px #66cd9e30
+}
+.entry [role=alert]{border-left:3px solid var(--gold);padding:8px 12px;margin-bottom:16px;font-size:15px}
+.entry .roles{position:relative;isolation:isolate;display:flex;gap:0;padding:4px;border:none;min-width:0;
+  border-radius:20px;background:#6a977b26;margin:0 0 18px}
+.roles legend{float:left;width:100%;position:absolute;clip-path:inset(50%);height:1px;overflow:hidden}
+.roles label{
+  flex:1;display:grid;justify-items:center;align-content:center;gap:2px;margin:0;
+  padding:11px 2px;border-radius:16px;background:transparent;position:relative;cursor:pointer
+}
+.roles input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.roles small{font-size:13px;font-weight:450}
+.roles strong{font-size:16px}
+.roles::before{
+  content:"";position:absolute;inset:4px 50% 4px 4px;border-radius:16px;z-index:-1;
+  background:linear-gradient(150deg,#24614c,#0b3d2e);box-shadow:0 2px 6px #10251d29,inset 0 1px 1px #fff6
+}
+.roles:has([value=worker]:checked)::before{transform:translateX(100%)}
+.roles label:has(:checked){color:#fff}
+@media(prefers-color-scheme:dark){
+  .roles::before{background:linear-gradient(150deg,#b2f4d6,#88dfbb)}
+  .roles label:has(:checked){color:#0b3d2e}
+}
+.roles:not(:has([value=worker]:checked))~.skills{display:none}
+.skills summary{font-size:15px;font-weight:600;cursor:pointer;padding-block:6px}
+.skills section{margin-top:8px}
+main .demos button{
+  text-align:left;font-size:20px;padding:18px 20px;
+  background-color:#0b3d2e;color:#fff;border-color:#a4d9bf66
+}
+main .demos button+button{margin-top:12px}
+.demos button span{float:right}
+.demos button small{display:block;font-size:14px;font-weight:450;opacity:.88}
+@media(max-width:390px){
+  .roles small{font-size:12px}
+  .roles strong{font-size:15px}
+  .market nav .swap button{padding-inline:10px;font-size:13px}
+}
+@media(hover:hover){
+  .guest :is(.cta,button,.explore):hover,.swap button:hover{filter:brightness(1.07);transform:translateY(-2px)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .guest nav>a:first-child{animation:arrive .42s var(--settle) backwards}
+  main:has(>.entry)>h1{animation:arrive .46s .05s var(--settle) backwards}
+  .entry{animation:arrive .48s .09s var(--settle) backwards}
+  .entry>:is(label,fieldset,button,.switch),.try{animation:arrive .42s .15s var(--settle) backwards}
+  .entry>label:nth-of-type(2){animation-delay:.2s}
+  .entry>label:nth-of-type(n+3),.entry>button{animation-delay:.25s}
+  .entry>.switch,.try{animation-delay:.3s}
+  .entry :is(input,select){transition:box-shadow .22s,outline-color .22s}
+  .roles::before{transition:transform .32s var(--spring)}
+  .roles label{transition:color .2s}
+  .skills[open] section{animation:lift .25s var(--settle)}
+  .entry:not(.demos):valid button:focus:not(:focus-visible)::after{
+    content:"";display:inline-block;width:12px;height:12px;margin-left:8px;
+    border:2px solid currentColor;border-right-color:transparent;border-radius:50%;
+    vertical-align:-2px;animation:turn .65s linear 2
+  }
+  @keyframes arrive{from{transform:translateY(14px) scale(.988);opacity:0}}
+  @keyframes turn{to{transform:rotate(360deg)}}
+}
+@media(prefers-reduced-transparency:reduce){
+  .explore,.market nav .swap button{background:var(--card)}
+}

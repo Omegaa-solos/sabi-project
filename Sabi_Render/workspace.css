@@ -1,0 +1,129 @@
+/* Account entry stays inside Sabi's original palette. */
+main:has(>h1+form){max-width:530px}
+main>h1:has(+form){text-align:center;font-weight:650;font-size:clamp(32px,6vw,44px);margin:clamp(20px,6vh,68px) 0 24px}
+main>h1+form{background:var(--card);padding:clamp(18px,5vw,30px);border-radius:26px;box-shadow:0 8px 30px #10251d0d}
+main>h1+form>label{padding:0;margin-bottom:18px;font-size:15px}
+main>h1+form input:not([type=radio],[type=checkbox]),.posting textarea{border:1px solid #829b8490;padding:14px;font-size:16px;font-weight:450}
+main>h1+form button{width:100%;border:0;border-radius:28px;box-shadow:none}
+.switch{text-align:center;margin-top:20px;font-size:15px}
+.switch a{text-decoration:underline;text-underline-offset:3px}
+
+/* Job layouts */
+.views{margin:8px 0 14px}
+.market .views summary{list-style:none;display:flex;align-items:center;gap:5px;width:fit-content;font-size:14px;min-height:42px;padding:8px 14px;background:var(--card);border-radius:22px}
+.views form{display:flex;flex-wrap:wrap;gap:16px;align-items:end;padding:16px;background:var(--card);border-radius:20px;margin-top:10px}
+.views fieldset{padding:0;border:0;min-width:0;display:flex;flex-wrap:wrap;gap:4px;margin:0}
+.views legend,.views label{padding:0;font-size:14px;font-weight:600;margin:0;position:relative}
+.views legend{margin-bottom:6px}
+.views input,.pin-map input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.views label span,.views select{display:block;padding:11px 10px;border-radius:12px;background:var(--soft);color:var(--ink);font:inherit;border:0}
+.views select{margin-top:6px;min-height:43px}
+.views input:checked+span{background:#0b3d2e;color:white;box-shadow:inset 0 0 0 1px #829b84}
+.views input:focus-visible+span,.pin-map input:focus-visible+span{outline:3px solid var(--gold)}
+.job-stack{display:grid;gap:18px;align-items:start;grid-template-columns:minmax(0,1fr)}
+.job-stack>.job{margin:0;min-width:0}
+.job-stack.compact{gap:8px}
+.job-stack.compact>.job{padding:14px 16px;border-radius:16px}
+.compact .job h3{font-size:17px;margin:7px 0}
+.compact .job .row{margin-bottom:6px;font-size:14px}
+.compact .job .portrait{width:32px;height:32px}
+.compact .job .identity small{font-size:12px}
+.job-stack.roomy{gap:26px}
+.job-stack.roomy>.job{padding:clamp(20px,4vw,34px)}
+.roomy .job h3{margin:22px 0 18px}
+.job-stack .identity{flex-wrap:wrap}
+.job-stack .identity>div{min-width:92px}
+.job-stack .terms{margin-left:auto}
+@media(min-width:700px){
+ main.market:has(.job-stack.grid){max-width:1080px}
+ .job-stack.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:699px){
+ .job-stack.grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+ .job-stack.grid>.job{flex:0 0 90%;scroll-snap-align:start}
+}
+@media(max-width:380px){
+ .views form{padding:12px}
+ .views label span{padding-inline:7px;font-size:13px}
+}
+
+/* Private meeting point */
+.posting textarea{display:block;font:inherit;width:100%;resize:vertical;padding:10px;border-radius:14px;margin-top:6px;color:inherit;background:var(--card)}
+.description{white-space:pre-wrap;margin:10px 0 14px;font-size:15px}
+.market .meet summary{font-size:15px;min-height:42px;padding:9px 0}
+.meet{margin-bottom:8px}
+.meet>a{display:block;padding:10px 0}
+.pin-editor label{padding:0}
+.pin-editor .clear-pin{display:flex;align-items:center;font-size:14px;gap:6px}
+.clear-pin input{accent-color:var(--green)}
+.pin-map{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,50px);margin:12px 0;border-radius:18px;padding:6px;overflow:hidden;
+ background:linear-gradient(107deg,transparent 26%,white 26% 28%,transparent 28% 69%,white 69% 71%,transparent 71%),
+ linear-gradient(-11deg,#dcebd9 42%,white 42% 46%,#dcebd9 46% 69%,white 69% 72%,#dcebd9 72%)}
+.pin-map label{display:grid;place-items:center;position:relative;margin:0;background:none}
+.pin-map span{display:grid;place-items:center;width:26px;height:26px;font-size:13px;color:#0b3d2e;background:#ffffffcc;border-radius:50%}
+.pin-map input:checked+span,.pin-map .marker{place-self:center;background:var(--gold);box-shadow:0 0 0 3px #0b3d2e,0 3px 12px #10251d55;font-weight:800}
+
+/* Inbox and message pane */
+main.market:has(.messenger){max-width:1200px}
+.messenger{height:calc(100dvh - 185px - env(safe-area-inset-bottom));min-height:400px;display:grid;grid-template-columns:minmax(275px,32%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);border:1px solid #829b8466;border-radius:24px;overflow:hidden;box-shadow:0 6px 26px #10251d12}
+.contacts,.conversation{display:flex;flex-direction:column;min-width:0;min-height:0}
+.contacts{background:var(--card);border-right:1px solid #829b8444}
+.contacts h2{margin:18px 20px 12px}
+.contacts form{display:flex;align-items:center;padding:0 4px 0 14px;margin:0 14px 12px;background:var(--soft);border-radius:22px}
+.contacts form input[type=search]{background:none;min-width:0;padding:10px 0;border:0;font:inherit;font-size:16px;margin:0}
+.market .contacts button{background:none;color:var(--green);padding:10px;display:grid;place-items:center}
+.contact-list{overflow:auto;min-height:0;padding:0 8px 10px}
+.contact-list>small{display:block;padding:16px}
+.market .contact{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;position:relative;align-items:center;padding:14px 10px;border-radius:16px;color:var(--ink);font-size:16px}
+.contact small,.contact strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.contact small{font-size:13px;font-weight:500}
+.contact strong{padding-right:84px}
+.contact time{position:absolute;right:10px;top:17px;font-size:11px;opacity:.72;font-weight:500}
+.contact[aria-current],.market .contact:hover{background:var(--soft)}
+.blank-chat{align-self:center;justify-self:center;text-align:center;padding:24px;background:var(--card);border-radius:20px;margin:16px}
+.blank-chat h2{margin-top:0}
+.conversation header{background:var(--card);padding:14px 20px 0;overflow:auto;max-height:57%;flex-shrink:0}
+.conversation .identity{flex-wrap:nowrap}
+.conversation .identity>div{min-width:0}
+.conversation .identity small{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}
+.conversation .identity .score{padding:0}
+.conversation .back{display:none}
+.back,.refresh{font-size:23px;min-width:36px;text-align:center;padding-block:6px}
+.market .chat-job>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #829b8444;margin-top:10px;color:var(--ink);font-size:15px}
+.chat-job>summary span{color:var(--green);font-size:13px;flex:none}
+.chat-job>summary span::after{content:' ⌄'}
+.chat-job[open]>summary span::after{content:' ⌃'}
+.chat-job[open]{padding-bottom:12px}
+.chat-job h3{font-size:16px;margin:10px 0}
+.messages{display:flex;flex:1;flex-direction:column-reverse;overflow:auto;min-height:80px;overscroll-behavior:contain}
+.messages>div{flex:none;padding:12px 24px}
+.day{width:fit-content;margin:10px auto;padding:5px 12px;font-size:12px;font-weight:600;background:var(--card);border-radius:16px}
+.messages .bubble{font-size:16px;line-height:1.4;margin-block:6px;padding:9px 14px;max-width:min(85%,480px);white-space:pre-wrap}
+.messages .bubble .row{white-space:normal}
+.messages .bubble time{font-size:11px;margin-top:3px}
+.conversation #latest{position:static;border:0;box-shadow:none;margin:0;border-radius:0;padding:12px 16px;max-height:45%;overflow:auto;flex-shrink:0}
+.conversation #latest .compose input{color:var(--ink);background:var(--soft);border:0;box-shadow:none}
+.conversation #latest input::placeholder{color:var(--ink);opacity:.68}
+.conversation #latest summary{width:fit-content}
+.messenger+footer{margin-top:12px}
+@media(max-width:750px){
+ main.market:has(.messenger){padding-inline:0}
+ .market:has(.messenger) nav{padding:6px 16px}
+ .messenger{display:block;border:0;border-radius:0;height:calc(100dvh - 154px - env(safe-area-inset-bottom));min-height:340px}
+ .conversation,.contacts{height:100%}
+ .browsing .blank-chat,.reading .contacts{display:none}
+ .conversation .back{display:block}
+ .conversation header{padding:10px 14px 0}
+ .conversation .identity{gap:7px}
+ .messages>div{padding:8px 12px}
+ .conversation #latest{padding:10px 12px}
+ .market .conversation .identity .portrait{width:36px;height:36px}
+ .conversation:has(.chat-job[open]) #latest{display:none}
+ .conversation:has(.chat-job[open]) header{max-height:78%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .messages .bubble:last-child{animation:lift .24s var(--settle)}
+ .views[open] form,.pin-map input:checked+span{animation:unfold .26s var(--spring)}
+}
+
+.contacts input::placeholder,.posting textarea::placeholder{color:var(--ink);opacity:.7}

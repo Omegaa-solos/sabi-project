@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: sabi-oau
+    runtime: python
+    plan: free
+    buildCommand: python -m unittest discover
+    startCommand: python app.py
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.9"
