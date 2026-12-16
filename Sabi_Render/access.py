@@ -112,7 +112,8 @@ DEMO_LINK = '<a class=explore href=/explore>Explore Sabi <span>→</span></a>'
 LANDING = f"""<article><small>✳ &nbsp; OAU • ILE-IFE</small>
 <h1 class="tagline"><span>Sabi it.</span> <span>Get it done.</span> <em>Get paid.</em></h1>
 From print runs to paid gigs, find your people on campus.<a class=cta href=/signup>Get started ↗</a></article>
-<div class=try>{DEMO_LINK}<small>No account needed</small></div>"""
+<div class=try>{DEMO_LINK}<small>No account needed</small></div>
+<div class=try><a class=explore href="https://drive.google.com/drive/folders/1dQ41j8ITLmzcu2PY4idZlpBlqccpUxEe" target="_blank" rel="noopener noreferrer">Watch demo video <span aria-hidden="true">↗</span></a></div>"""
 
 
 def roles(worker=False):
