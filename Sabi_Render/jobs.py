@@ -32,7 +32,7 @@ def dock(path,user):
     if user['level']==1:
         links[-1] = ('/reviews','Reviews',links[-1][2])
         links.insert(2,('/add-job','Add job','M12 3V21M3 12H21'))
-    current = '/chats' if path.startswith('/chat') else '/ratings' if path.startswith('/worker/') else path
+    current = '/chats' if path.startswith('/chat') else links[-1][0] if path.startswith('/worker/') else path
     if path.startswith('/my-jobs'): current='/my-jobs'
     html = '<div class=dock role=navigation aria-label="Main menu">'
     for url,label,icon in links:
@@ -62,8 +62,28 @@ def ratings(db, worker, detail=False, *, summary=''):
     person = db.execute("SELECT name FROM users WHERE id=? AND level=2 AND role NOT IN ('admin','archived')",(worker,)).fetchone()
     if not person:
         raise ValueError('Worker unavailable.')
-    return f'<h2>{escape(person[0])}</h2><strong class=gold>{score}</strong>' + summary + ''.join(
-        f'<div class=job><span class=gold>{"★"*stars}</span> · {stars}/5<br>{escape(body)}</div>' for stars,body in rows)
+    title = 'My ratings' if summary else 'Worker ratings'
+    profile = f"""<div class="job reputation">
+    <div class=reviewer>{avatar(int(worker))}<div><small>{title}</small><h2>{escape(person[0])}</h2></div></div>"""
+    if not count:
+        return profile + '<div class=no-ratings><strong>No reviews yet</strong><br>Contractors can leave a review after a job is paid.</div>' + summary + '</div>'
+
+    scores = [stars for stars,_ in rows]
+    average = sum(scores)/count
+    bars = ''.join(f'<div role=img aria-label="{n} stars, {scores.count(n)} reviews"><span>{n}</span>'
+                   f'<span class=track style="--fill:{scores.count(n)/count:.2%}"></span>{scores.count(n)}</div>'
+                   for n in range(5,0,-1))
+    profile += f"""<div class=rating-summary>
+    <div role=img aria-label="{score}"><strong>{average:.1f}</strong>
+    <div class=star-strip style="--fill:{average/5:.2%}">★★★★★</div>
+    <small>{count} review{'s' if count!=1 else ''}</small></div>
+    <div class=distribution>{bars}</div></div>{summary}
+    <h3>Contractor reviews</h3>"""
+    for stars,body in rows:
+        comment = escape(body.strip()) if body and body.strip() else '<small>Rated without a comment</small>'
+        profile += f"""<div class=feedback><span class=star-strip role=img aria-label="{stars} out of 5 stars"
+        style="--fill:{stars*20}%">★★★★★</span><div>{comment}</div></div>"""
+    return profile + '</div>'
 
 
 def money(value):
@@ -326,11 +346,11 @@ def feed(db,user,path):
         <label>Fixed price only (₦)<input type=number min=1 max=99999999 name=price></label>
         <button>Post job →</button></form>"""
     if path=='/ratings' and not contractor:
-        return '<h3>My worker rating</h3>'+ratings(db,uid,True,summary=overview(db,uid,show_rating=False))
+        return ratings(db,uid,True,summary=overview(db,uid,show_rating=False))
     if re.fullmatch(r'/worker/[0-9]+',path):
         return '<a href="/chats">← Chats</a>'+ratings(db,path.split('/')[-1],True)
     if path.partition('?')[0] in ('/my-jobs','/reviews'):
-        return history(db,user,path,ratings)
+        return history(db,user,path,ratings,avatar)
     if path.startswith('/chat/') or path.partition('?')[0]=='/chats':
         return inbox(db,path,uid)
     toolbar,zone,mode = filters(db,user,path,PIN)

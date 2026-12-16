@@ -29,7 +29,12 @@ class Flow(unittest.TestCase):
                 self.assertIn('Get started', landing)
                 self.assertIn('src="/assets/novac.png"', landing)
                 self.assertIn('href="/assets/dm-sans.woff2"', landing)
+                self.assertIn('defer src="/assets/haptics.js"',landing)
+                with browser.open(base+'/assets/haptics.js',timeout=5) as script:
+                    self.assertEqual(script.headers.get_content_type(),'text/javascript')
+                    self.assertIn(b'navigator.vibrate',script.read())
                 with browser.open(base+'/',timeout=5) as home:
+                    self.assertIn("script-src 'self'",home.headers['Content-Security-Policy'])
                     self.assertIn("font-src 'self'",home.headers['Content-Security-Policy'])
                 with browser.open(base+'/assets/dm-sans.woff2',timeout=5) as font:
                     self.assertEqual(font.headers.get_content_type(),'font/woff2')

@@ -60,19 +60,30 @@ def overview(db,uid,*,show_rating=True):
         AND o.status IN ('RELEASED','PAID_OUT')""",(uid,))]
     avg = sum(scores)/len(scores) if scores else 0
     total = len(finished)
-    badges = [('First gig',total,1),('Campus regular',total,5),('Five-star service',scores.count(5),3)]
-    html = f"""<div class=stats><div class=job><small>Net earnings · Sabi balance</small><h2>{cash(earned)}</h2>
-    {cash(pending)} held · {total} completed<br><small>Includes {cash(sum(j['tip'] for j in finished))} in tips</small></div>"""
+    tips = sum(j['tip'] for j in finished)
+    balance = f"""<div class=balance><div><small>Net earnings · Sabi balance</small>
+    <strong>{cash(earned)}</strong></div><div>{cash(pending)} held · {total} completed
+    <small>Includes {cash(tips)} in tips</small></div></div>"""
     if show_rating:
-        html += f"""<div class=job><small>Worker rating</small><h2 class=gold>★ {f'{avg:.1f}' if scores else 'New'}</h2>
-    <a href=/ratings>{len(scores)} review{'s' if len(scores)!=1 else ''} · {scores.count(5)} five-star →</a></div>"""
-    html += '</div><h3>Achievements</h3>'
-    for name,n,target in badges:
-        html += f'<div class="job milestone">{"🏅" if n>=target else "☆"} {name} · {min(n,target)}/{target}<progress value="{min(n,target)}" max="{target}"></progress></div>'
-    return html
+        balance = f"""<div class="job reputation overview">{balance}
+        <a class=score href=/ratings><span class=gold>★ {f'{avg:.1f}' if scores else 'New'}</span>
+        {len(scores)} review{'s' if len(scores)!=1 else ''} · {scores.count(5)} five-star →</a>"""
+    badges = [
+        ('First gig',total,1,'M3 7H21V20H3ZM8 7V4H16V7M9 13L11 15L15 11'),
+        ('Campus regular',total,5,'M2 9L12 4L22 9L12 14ZM6 11V17Q12 21 18 17V11M22 9V16'),
+        ('Five-star service',scores.count(5),3,'M12 2L15 9L22 9L17 14L18 21L12 18L6 21L7 14L2 9L9 9Z')]
+    html = balance + '<h3>Achievements</h3><div class=badges>'
+    for name,n,target,icon in badges:
+        progress = min(n,target)
+        html += f"""<div class=milestone role=img aria-label="{name} · {progress}/{target}">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/>
+        <circle cx="32" cy="32" r="29" pathLength="100" stroke-dasharray="{100*progress/target:g} 100"
+        transform="rotate(-90 32 32)"/><path d="{icon}" transform="translate(16 16) scale(1.333)"/></svg>
+        <strong>{name}</strong><small>{'Earned' if n>=target else f'{n} of {target}'}</small></div>"""
+    return html + '</div>' + ('</div>' if show_rating else '')
 
 
-def history(db,user,path,ratings):
+def history(db,user,path,ratings,avatar):
     uid = user['id']
     worker = user['level']==2
     reviews = path=='/reviews'
@@ -111,20 +122,30 @@ def history(db,user,path,ratings):
         other = j['worker'] if client else j['poster']
         amount = (j['agreed'] or j['fixed'] or j['amount'] or 0)+j['tip'] if client else net(j)
         label = status.replace('_',' ').title()
-        cards += f"""<div class=job><div class=row><small>{label}</small><strong>{cash(amount) if amount else 'Negotiable'}</strong></div>
-        <h3>{escape(j['title'])}</h3><div class=row><span>{escape(other or 'Awaiting worker')}</span><small>{escape(j['area'])}</small></div>"""
-        if not reviews:
+        if reviews:
+            cards += f"""<div class=review-request><div class=reviewer>{avatar(j['provider'])}
+            <div><strong>{escape(other)}</strong>{ratings(db,j['provider'])}</div></div>
+            <h3>{escape(j['title'])}</h3><div class=row><small>{escape(j['area'])}</small>
+            <small>{label} · {cash(amount)}</small></div>"""
+        else:
+            cards += f"""<div class=job><div class=row><small>{label}</small><strong>{cash(amount) if amount else 'Negotiable'}</strong></div>
+            <h3>{escape(j['title'])}</h3><div class=row><span>{escape(other or 'Awaiting worker')}</span><small>{escape(j['area'])}</small></div>"""
             cards += job_info(j,uid)
-        if not closed:
-            cards += controls(j,uid)
-        if client and j['provider']:
-            cards += ratings(db,j['provider'])
+            if not closed:
+                cards += controls(j,uid)
+            if client and j['provider']:
+                cards += ratings(db,j['provider'])
         if eligible:
             stars = ''.join(f'<label><input type=radio name=stars value={n} required aria-label="{n} stars">★</label>' for n in range(1,6))
             cards += f"""<form method=post action=/ratings><input type=hidden name=order value="{j['oid']}">
-            Rate worker<div class=stars>{stars}</div><input name=review maxlength=500 aria-label="Review" placeholder="How did it go?"><button>Submit rating</button></form>"""
+            <div class=pick-score>How would you rate this worker?</div>
+            <div class=stars role=radiogroup aria-label="Rate worker">{stars}</div><input name=review maxlength=500 aria-label="Review" placeholder="How did it go? (optional)"><button>Submit rating</button></form>"""
         cards += '</div>'
-    return html+(cards or '<div class=job>No jobs in this view yet.</div>')+('' if reviews else '</div>')
+    if reviews and not cards:
+        return html+'<div class="job no-ratings"><strong>All caught up</strong><br>Workers you can rate will appear here after payment.</div>'
+    if reviews:
+        return html+'<div class="job review-queue">'+cards+'</div>'
+    return html+(cards or '<div class=job>No jobs in this view yet.</div>')+'</div>'
 
 
 def filters(db,user,path,pin):

@@ -53,6 +53,23 @@ class PaymentTest(unittest.TestCase):
         self.assertNotIn('Net earnings',public)
         self.assertNotIn('₦4,550',public)
 
+    def test_ratings_profile(self):
+        from jobs import feed
+        worker = self.db.execute('SELECT * FROM users WHERE id=2').fetchone()
+        client = self.db.execute('SELECT * FROM users WHERE id=1').fetchone()
+        self.assertIn('role=radiogroup',feed(self.db,client,'/reviews'))
+        self.db.execute('UPDATE reviews SET rating=3, body=? WHERE recipient=2',('<sample>',))
+        profile = feed(self.db,worker,'/ratings')
+        self.assertIn('★ 3.0 · 1 review',profile)
+        self.assertIn('--fill:60.00%',profile)
+        self.assertIn('&lt;sample&gt;',profile)
+        self.assertNotIn('Achievements',feed(self.db,client,'/worker/2'))
+        self.db.execute('DELETE FROM reviews WHERE recipient=2')
+        empty = feed(self.db,worker,'/ratings')
+        self.assertIn('No reviews yet',empty)
+        self.assertIn('Net earnings',empty)
+        self.assertIn('Achievements',empty)
+
     def test_release_once(self):
         payment(self.db,self,self.user,1,'verify',8000)
         self.assertRaises(ValueError,payment,self.db,self,self.user,1,'verify',8000)

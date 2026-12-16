@@ -76,7 +76,8 @@ class App(BaseHTTPRequestHandler):
         self.end_headers()
 
     def handle_page(self):
-        assets = {'/assets/novac.png':'image/png','/assets/area-map.svg':'image/svg+xml',
+        assets = {'/assets/haptics.js':'text/javascript; charset=utf-8',
+                  '/assets/novac.png':'image/png','/assets/area-map.svg':'image/svg+xml',
                   '/assets/dm-sans.woff2':'font/woff2','/assets/dm-sans-OFL.txt':'text/plain'}
         if self.command == 'GET' and self.path in assets:
             content = (ROOT / self.path[1:]).read_bytes()
@@ -172,6 +173,7 @@ class App(BaseHTTPRequestHandler):
             css = css.replace('@media(prefers-color-scheme:dark)','@media all' if user['theme']=='dark' else '@media not all')
         page = f"""<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
         <link rel="preload" href="/assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+        <script defer src="/assets/haptics.js"></script>
         <title>Sabi • OAU</title><style>{css}</style>
         <main class="{'market' if user else 'guest'}"><nav><a href=/>✳ Sabi</a>{nav}</nav>{body}
         <footer>Payments powered by <img src="/assets/novac.png" width="80" height="14" alt="Novac"></footer>
@@ -179,7 +181,7 @@ class App(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header('Content-Type','text/html; charset=utf-8')
         self.send_header('Cache-Control','no-store')
-        self.send_header('Content-Security-Policy',"default-src 'none'; font-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+        self.send_header('Content-Security-Policy',"default-src 'none'; script-src 'self'; font-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
         self.end_headers()
         self.wfile.write(page)
 
