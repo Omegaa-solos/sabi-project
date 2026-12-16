@@ -28,6 +28,31 @@ class PaymentTest(unittest.TestCase):
         self.assertRaises(ValueError,release,self.db,1,1)
         self.assertEqual(self.db.execute('SELECT count(*) FROM ledger_entries').fetchone()[0],0)
 
+    def test_worker_stats_follow_release_and_stay_private(self):
+        from jobs import change, feed
+        worker = self.db.execute('SELECT * FROM users WHERE id=2').fetchone()
+        client = self.db.execute('SELECT * FROM users WHERE id=1').fetchone()
+        payment(self.db,self,client,1,'verify',8000)
+        held = feed(self.db,worker,'/my-jobs?overview')
+        self.assertIn('₦910 held · 2 completed',held)
+        self.assertIn('₦3,640',held)
+        release(self.db,1,1)
+        # A stale task record must not hide a released order or its credit.
+        self.db.execute("UPDATE tasks SET status='DELIVERED' WHERE id=1")
+        order = self.db.execute('SELECT id FROM orders WHERE task_id=1').fetchone()[0]
+        for rated in (False, True):
+            if rated:
+                change(self.db,'/ratings',client,{'order':[str(order)],'stars':['5']})
+            for path in ('/ratings','/my-jobs?overview'):
+                page = feed(self.db,worker,path)
+                self.assertIn('₦4,550',page)
+                self.assertIn('₦0 held · 3 completed',page)
+                self.assertIn('Campus regular · 3/5',page)
+                self.assertIn('Five-star service · '+('2/3' if rated else '1/3'),page)
+        public = feed(self.db,client,'/worker/2')
+        self.assertNotIn('Net earnings',public)
+        self.assertNotIn('₦4,550',public)
+
     def test_release_once(self):
         payment(self.db,self,self.user,1,'verify',8000)
         self.assertRaises(ValueError,payment,self.db,self,self.user,1,'verify',8000)
@@ -62,6 +87,9 @@ class ArrivalTest(unittest.TestCase):
             payment(db,Provider(),client,1,action,8000)
         release(db,1,1)
         self.assertEqual(db.execute("SELECT amount FROM ledger_entries WHERE credit='worker-2'").fetchone()[0],101000)
+        stats = feed(db,worker,'/my-jobs?overview')
+        self.assertIn('₦4,650',stats)
+        self.assertIn('Includes ₦100 in tips',stats)
         self.assertIn('Demo tip job',feed(db,worker,'/?show=done'))
         db.execute('UPDATE tasks SET completed=unixepoch()-86401 WHERE id=1')
         self.assertNotIn('Demo tip job',feed(db,worker,'/?show=done'))

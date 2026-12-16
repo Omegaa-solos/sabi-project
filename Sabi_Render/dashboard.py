@@ -44,9 +44,16 @@ def net(j):
     return base-base*8//100-base//100+j['tip']
 
 
-def overview(db,uid,rows):
+def overview(db,uid,*,show_rating=True):
+    # Use the worker on the order, just as ratings do. Older demo orders have no ledger.
+    rows = db.execute("""SELECT o.status, o.amount, o.amount-t.tip AS agreed, t.tip,
+        (SELECT SUM(l.amount) FROM escrow_transactions e JOIN ledger_entries l ON l.transaction_id=e.id
+         WHERE e.order_id=o.id AND e.kind='release' AND l.credit=?) AS credited
+        FROM orders o JOIN tasks t ON t.id=o.task_id
+        WHERE o.provider=? AND o.client<>o.provider AND o.flagged=0
+        AND o.status IN ('FUNDED','RELEASED','PAID_OUT')""",(f'worker-{uid}',uid)).fetchall()
     finished = [j for j in rows if j['status'] in PAID]
-    earned = sum(map(net,finished))
+    earned = sum(j['credited'] if j['credited'] is not None else net(j) for j in finished)
     pending = sum(net(j) for j in rows if j['status']=='FUNDED')
     scores = [r[0] for r in db.execute("""SELECT rating FROM reviews r JOIN orders o ON o.id=r.order_id
         WHERE o.provider=? AND r.recipient=o.provider AND r.user_id=o.client AND o.client<>o.provider
@@ -55,9 +62,11 @@ def overview(db,uid,rows):
     total = len(finished)
     badges = [('First gig',total,1),('Campus regular',total,5),('Five-star service',scores.count(5),3)]
     html = f"""<div class=stats><div class=job><small>Net earnings · Sabi balance</small><h2>{cash(earned)}</h2>
-    {cash(pending)} held · {total} completed<br><small>Includes {cash(sum(j['tip'] for j in finished))} in tips</small></div>
-    <div class=job><small>Worker rating</small><h2 class=gold>★ {f'{avg:.1f}' if scores else 'New'}</h2>
-    <a href=/ratings>{len(scores)} review{'s' if len(scores)!=1 else ''} · {scores.count(5)} five-star →</a></div></div><h3>Achievements</h3>"""
+    {cash(pending)} held · {total} completed<br><small>Includes {cash(sum(j['tip'] for j in finished))} in tips</small></div>"""
+    if show_rating:
+        html += f"""<div class=job><small>Worker rating</small><h2 class=gold>★ {f'{avg:.1f}' if scores else 'New'}</h2>
+    <a href=/ratings>{len(scores)} review{'s' if len(scores)!=1 else ''} · {scores.count(5)} five-star →</a></div>"""
+    html += '</div><h3>Achievements</h3>'
     for name,n,target in badges:
         html += f'<div class="job milestone">{"🏅" if n>=target else "☆"} {name} · {min(n,target)}/{target}<progress value="{min(n,target)}" max="{target}"></progress></div>'
     return html
@@ -68,13 +77,6 @@ def history(db,user,path,ratings):
     worker = user['level']==2
     reviews = path=='/reviews'
     mode = path.partition('?')[2] or 'all'
-    rows = db.execute("""SELECT t.*,o.id oid,o.amount,r.id reviewed,u.name worker,p.name poster,z.name area
-        FROM tasks t JOIN users p ON p.id=t.client JOIN zones z ON z.id=t.zone_id
-        LEFT JOIN users u ON u.id=t.provider LEFT JOIN orders o ON o.task_id=t.id
-        LEFT JOIN reviews r ON r.order_id=o.id AND r.user_id=t.client
-        WHERE ? IN (t.client,t.provider) ORDER BY t.id DESC""",(uid,)).fetchall()
-    if worker and not reviews:
-        rows = [j for j in rows if j['provider']==uid]
     html = '<h2>Rate your workers</h2>' if reviews else '<h2>My jobs</h2>'
     if not reviews:
         filters = {'all':'All','active':'Active','inactive':'Inactive','history':'History'}
@@ -82,7 +84,15 @@ def history(db,user,path,ratings):
             filters = {'overview':'Overview',**filters,'paid':'Paid','unpaid':'Unpaid'}
         html += tabs('/my-jobs?',filters,mode)
         if mode=='overview' and worker:
-            return html+overview(db,uid,rows)
+            return html+overview(db,uid)
+    rows = db.execute("""SELECT t.*,o.id oid,o.amount,r.id reviewed,u.name worker,p.name poster,z.name area
+        FROM tasks t JOIN users p ON p.id=t.client JOIN zones z ON z.id=t.zone_id
+        LEFT JOIN users u ON u.id=t.provider LEFT JOIN orders o ON o.task_id=t.id
+        LEFT JOIN reviews r ON r.order_id=o.id AND r.user_id=t.client
+        WHERE ? IN (t.client,t.provider) ORDER BY t.id DESC""",(uid,)).fetchall()
+    if worker and not reviews:
+        rows = [j for j in rows if j['provider']==uid]
+    if not reviews:
         if worker:
             html += '<small>Paid means released to your Sabi balance. Amounts are after fees.</small>'
         view,rows = arrange(db,uid,rows,path)

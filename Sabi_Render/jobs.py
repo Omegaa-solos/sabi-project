@@ -1,5 +1,5 @@
 import secrets
-from dashboard import filters, history, controls
+from dashboard import filters, history, controls, overview
 from html import escape
 import re
 import time
@@ -51,7 +51,7 @@ def pricing_badge(fixed):
     <path d="M5 2H14L20 8V22H5ZM14 2V8H20M9 12H16M9 16H14"/></svg>{label}</span>"""
 
 
-def ratings(db, worker, detail=False):
+def ratings(db, worker, detail=False, *, summary=''):
     rows = db.execute("""SELECT r.rating,r.body FROM reviews r JOIN orders o ON o.id=r.order_id
         WHERE o.provider=? AND r.recipient=o.provider AND r.user_id=o.client AND o.client<>o.provider
         AND o.status IN ('RELEASED','PAID_OUT') ORDER BY r.id DESC""",(worker,)).fetchall()
@@ -62,7 +62,7 @@ def ratings(db, worker, detail=False):
     person = db.execute("SELECT name FROM users WHERE id=? AND level=2 AND role NOT IN ('admin','archived')",(worker,)).fetchone()
     if not person:
         raise ValueError('Worker unavailable.')
-    return f'<h2>{escape(person[0])}</h2><strong class=gold>{score}</strong>' + ''.join(
+    return f'<h2>{escape(person[0])}</h2><strong class=gold>{score}</strong>' + summary + ''.join(
         f'<div class=job><span class=gold>{"★"*stars}</span> · {stars}/5<br>{escape(body)}</div>' for stars,body in rows)
 
 
@@ -326,7 +326,7 @@ def feed(db,user,path):
         <label>Fixed price only (₦)<input type=number min=1 max=99999999 name=price></label>
         <button>Post job →</button></form>"""
     if path=='/ratings' and not contractor:
-        return '<h3>My worker rating</h3>'+ratings(db,uid,True)
+        return '<h3>My worker rating</h3>'+ratings(db,uid,True,summary=overview(db,uid,show_rating=False))
     if re.fullmatch(r'/worker/[0-9]+',path):
         return '<a href="/chats">← Chats</a>'+ratings(db,path.split('/')[-1],True)
     if path.partition('?')[0] in ('/my-jobs','/reviews'):
